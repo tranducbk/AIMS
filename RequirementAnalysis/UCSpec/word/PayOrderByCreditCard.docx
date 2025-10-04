@@ -1,0 +1,94 @@
+USE CASE SPECIFICATION: PAY ORDER BY CREDIT CARD
+
+1. BRIEF DESCRIPTION
+This use case describes the specific process of a customer paying for an order using a credit card through the VNPay payment gateway. This is a specialized extension of the general Pay Order use case.
+
+2. ACTORS
+- Primary Actor: Customer
+- Secondary Actor: AIMS Software System, VNPay Payment Gateway, Credit Card Provider
+
+3. PRECONDITIONS
+- Customer must be logged into the system
+- Customer must have a pending order
+- Order must be in "Pending Payment" status
+- VNPay gateway must be available
+- Customer must have a valid credit card
+
+4. POSTCONDITIONS
+- Credit card payment is processed
+- Order status is updated based on payment result
+- Payment transaction is recorded with credit card details
+- Cart is cleared if payment is successful
+
+5. MAIN FLOW
+1. Customer selects an order to pay
+2. System displays order details and total amount
+3. Customer selects "Credit Card" as payment method
+4. System redirects to VNPay credit card payment page
+5. Customer enters credit card information (card number, expiry date, CVV)
+6. Customer confirms payment amount
+7. VNPay validates credit card information
+8. VNPay processes payment with credit card provider
+9. Credit card provider authorizes or declines transaction
+10. VNPay returns payment result to AIMS system
+11. System receives payment result notification
+12. System updates order status based on result
+13. System records payment transaction with credit card details
+14. If payment successful: System clears cart and sends confirmation
+15. If payment failed: System displays specific error message
+16. Use case ends
+
+6. ALTERNATIVE FLOWS
+6.1 Invalid Credit Card Information
+- 7a. If credit card information is invalid
+- 7b. VNPay displays validation error
+- 7c. Customer corrects information
+- 7d. Return to step 5
+
+6.2 Insufficient Credit Card Balance
+- 9a. If credit card has insufficient balance
+- 9b. Credit card provider declines transaction
+- 9c. System displays insufficient funds error
+- 9d. Customer can try different card or payment method
+
+6.3 Credit Card Declined
+- 9a. If credit card is declined for other reasons
+- 9b. System displays declined message
+- 9c. Customer can try different card or contact bank
+
+6.4 Payment Gateway Unavailable
+- 4a. If VNPay gateway is unavailable
+- 4b. System displays error message
+- 4c. Customer can retry or choose different payment method
+
+7. EXCEPTIONS
+7.1 Credit Card Expired
+- System displays expired card error
+- Customer must use different card
+
+7.2 Fraud Detection
+- Credit card provider flags transaction as suspicious
+- Payment is declined for security reasons
+- Customer may need to contact bank
+
+7.3 Network Timeout
+- Payment process times out due to network issues
+- System displays timeout message
+- Customer can retry payment
+
+7.4 Invalid Order Amount
+- System validates order amount before processing
+- If amount is invalid, payment is rejected
+
+8. SPECIAL REQUIREMENTS
+- Credit card information must be encrypted during transmission
+- PCI DSS compliance required for credit card processing
+- Payment transactions must be logged securely
+- Credit card details must not be stored in AIMS system
+- All credit card operations must be auditable
+
+9. FREQUENCY OF USE
+- Medium frequency - customers frequently use credit cards for online payments
+
+10. OPEN ISSUES
+- None

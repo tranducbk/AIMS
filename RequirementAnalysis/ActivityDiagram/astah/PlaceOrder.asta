@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<astah:project xmlns:astah="http://astah.net/astah" version="7.0.0">
+  <astah:diagram type="Activity" name="Place Order Activity Diagram">
+    <astah:swimlane name="Customer" />
+    <astah:swimlane name="AIMS Software System" />
+    
+    <astah:initial_node id="start" name="Customer requests place order" swimlane="Customer" />
+    
+    <astah:action_node id="checkCart" name="Check cart contents" swimlane="AIMS Software System" />
+    <astah:decision_node id="cartCheck" name="Cart has items?" />
+    <astah:action_node id="emptyCart" name="Display empty cart message" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="checkStock" name="Check item availability" swimlane="AIMS Software System" />
+    <astah:decision_node id="stockCheck" name="All items available?" />
+    <astah:action_node id="showUnavailable" name="Display unavailable items" swimlane="AIMS Software System" />
+    <astah:action_node id="removeItems" name="Customer removes unavailable items" swimlane="Customer" />
+    
+    <astah:action_node id="showOrderSummary" name="Display order summary" swimlane="AIMS Software System" />
+    <astah:action_node id="enterDeliveryInfo" name="Customer enters delivery information" swimlane="Customer" />
+    <astah:action_node id="validateInfo" name="Validate delivery info" swimlane="AIMS Software System" />
+    <astah:decision_node id="validationCheck" name="Delivery info valid?" />
+    <astah:action_node id="showValidationError" name="Display validation error" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="calculateShipping" name="Calculate shipping fees" swimlane="AIMS Software System" />
+    <astah:action_node id="createOrder" name="Create order with cart items" swimlane="AIMS Software System" />
+    <astah:action_node id="generateInvoice" name="Generate invoice" swimlane="AIMS Software System" />
+    <astah:action_node id="clearCart" name="Clear customer cart" swimlane="AIMS Software System" />
+    <astah:action_node id="showConfirmation" name="Display order confirmation" swimlane="AIMS Software System" />
+    
+    <astah:final_node id="endSuccess" name="End - Success" />
+    <astah:final_node id="endError" name="End - Error" />
+    <astah:final_node id="endEmpty" name="End - Empty Cart" />
+    
+    <!-- Flows -->
+    <astah:flow from="start" to="checkCart" />
+    <astah:flow from="checkCart" to="cartCheck" />
+    <astah:flow from="cartCheck" to="emptyCart" condition="Cart empty" />
+    <astah:flow from="cartCheck" to="checkStock" condition="Cart has items" />
+    <astah:flow from="emptyCart" to="endEmpty" />
+    
+    <astah:flow from="checkStock" to="stockCheck" />
+    <astah:flow from="stockCheck" to="showUnavailable" condition="No" />
+    <astah:flow from="stockCheck" to="showOrderSummary" condition="Yes" />
+    <astah:flow from="showUnavailable" to="removeItems" />
+    <astah:flow from="removeItems" to="checkStock" />
+    
+    <astah:flow from="showOrderSummary" to="enterDeliveryInfo" />
+    <astah:flow from="enterDeliveryInfo" to="validateInfo" />
+    <astah:flow from="validateInfo" to="validationCheck" />
+    <astah:flow from="validationCheck" to="showValidationError" condition="Invalid" />
+    <astah:flow from="validationCheck" to="calculateShipping" condition="Valid" />
+    <astah:flow from="showValidationError" to="enterDeliveryInfo" />
+    
+    <astah:flow from="calculateShipping" to="createOrder" />
+    <astah:flow from="createOrder" to="generateInvoice" />
+    <astah:flow from="generateInvoice" to="clearCart" />
+    <astah:flow from="clearCart" to="showConfirmation" />
+    <astah:flow from="showConfirmation" to="endSuccess" />
+  </astah:diagram>
+</astah:project>

@@ -1,0 +1,77 @@
+USE CASE SPECIFICATION: PAY ORDER
+
+1. BRIEF DESCRIPTION
+This use case describes the process of a customer paying for an existing order in the AIMS system. The customer can choose from multiple payment methods including credit card, bank transfer, or other supported payment gateways.
+
+2. ACTORS
+- Primary Actor: Customer
+- Secondary Actor: AIMS Software System, Payment Gateway (VNPay)
+
+3. PRECONDITIONS
+- Customer must be logged into the system
+- Customer must have a pending order
+- Order must be in "Pending Payment" status
+- Payment gateway must be available
+
+4. POSTCONDITIONS
+- Payment transaction is processed
+- Order status is updated based on payment result
+- Payment transaction is recorded in the system
+- Cart is cleared if payment is successful
+
+5. MAIN FLOW
+1. Customer selects an order to pay
+2. System displays order details and total amount
+3. Customer selects payment method
+4. System redirects to payment gateway
+5. Customer completes payment on gateway
+6. Payment gateway processes the transaction
+7. System receives payment result notification
+8. System updates order status based on result
+9. System records payment transaction
+10. If payment successful: System clears cart and sends confirmation
+11. If payment failed: System displays error message
+12. Use case ends
+
+6. ALTERNATIVE FLOWS
+6.1 Payment Gateway Unavailable
+- 4a. If payment gateway is unavailable
+- 4b. System displays error message
+- 4c. Customer can retry or choose different payment method
+- 4d. Return to step 3
+
+6.2 Payment Cancelled by Customer
+- 5a. Customer cancels payment on gateway
+- 5b. System returns to order details
+- 5c. Order remains in "Pending Payment" status
+
+6.3 Payment Timeout
+- 5a. Payment process times out
+- 5b. System displays timeout message
+- 5c. Customer can retry payment
+
+7. EXCEPTIONS
+7.1 Invalid Order
+- System displays error if order is invalid or already paid
+- Use case terminates
+
+7.2 Payment Gateway Error
+- System displays generic payment error
+- Customer can retry or contact support
+
+7.3 Database Error
+- Payment transaction cannot be recorded
+- System displays error message
+- Manual intervention may be required
+
+8. SPECIAL REQUIREMENTS
+- Payment transactions must be secure
+- All payment data must be encrypted
+- Payment gateway integration must be reliable
+- Transaction records must be maintained for audit
+
+9. FREQUENCY OF USE
+- High frequency - customers pay for orders regularly
+
+10. OPEN ISSUES
+- None

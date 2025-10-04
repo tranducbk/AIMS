@@ -1,0 +1,66 @@
+USE CASE SPECIFICATION: PLACE ORDER (CUSTOMER)
+
+1. BRIEF DESCRIPTION
+This use case describes the process of a customer placing an order for media items in the AIMS system. The customer selects items from their cart, provides delivery information, and initiates the order creation process.
+
+2. ACTORS
+- Primary Actor: Customer
+- Secondary Actor: AIMS Software System
+
+3. PRECONDITIONS
+- Customer must be logged into the system
+- Customer must have items in their cart
+- All items in cart must be available in sufficient quantity
+
+4. POSTCONDITIONS
+- Order is created successfully
+- Cart is cleared after successful order placement
+- Invoice is generated for the order
+- Order status is set to "Pending Payment"
+
+5. MAIN FLOW
+1. Customer clicks "Place Order" button
+2. System validates cart contents and item availability
+3. System displays order summary with total amount
+4. Customer enters delivery information (name, phone, address)
+5. System validates delivery information
+6. System calculates shipping fees
+7. System creates order with all cart items
+8. System generates invoice for the order
+9. System clears customer's cart
+10. System displays order confirmation with order ID
+11. Use case ends successfully
+
+6. ALTERNATIVE FLOWS
+6.1 Insufficient Stock
+- 3a. If any item has insufficient stock
+- 3b. System displays error message with unavailable items
+- 3c. Customer can remove unavailable items or cancel
+- 3d. Return to step 3
+
+6.2 Invalid Delivery Information
+- 5a. If delivery information is invalid
+- 5b. System displays validation error
+- 5c. Customer corrects information
+- 5d. Return to step 5
+
+7. EXCEPTIONS
+7.1 Database Connection Error
+- System displays error message
+- Order creation is aborted
+- Cart remains unchanged
+
+7.2 System Timeout
+- System displays timeout error
+- Customer can retry the operation
+
+8. SPECIAL REQUIREMENTS
+- Order ID must be unique
+- All monetary calculations must be accurate
+- Delivery information must be validated before order creation
+
+9. FREQUENCY OF USE
+- High frequency - customers place orders regularly
+
+10. OPEN ISSUES
+- None

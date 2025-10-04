@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<astah:project xmlns:astah="http://astah.net/astah" version="7.0.0">
+  <astah:diagram type="Activity" name="Pay Order by Credit Card Activity Diagram">
+    <astah:swimlane name="Customer" />
+    <astah:swimlane name="AIMS Software System" />
+    <astah:swimlane name="VNPay Gateway" />
+    <astah:swimlane name="Credit Card Provider" />
+    
+    <astah:initial_node id="start" name="Customer selects order to pay" swimlane="Customer" />
+    
+    <astah:action_node id="checkOrder" name="Check order exists and pending" swimlane="AIMS Software System" />
+    <astah:decision_node id="orderCheck" name="Order valid?" />
+    <astah:action_node id="invalidOrder" name="Display invalid order error" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="showOrderDetails" name="Display order details and amount" swimlane="AIMS Software System" />
+    <astah:action_node id="selectCreditCard" name="Customer selects Credit Card payment" swimlane="Customer" />
+    <astah:action_node id="checkVNPay" name="Check VNPay gateway availability" swimlane="AIMS Software System" />
+    <astah:decision_node id="vnpayCheck" name="VNPay available?" />
+    <astah:action_node id="gatewayError" name="Display gateway error" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="redirectVNPay" name="Redirect to VNPay credit card page" swimlane="VNPay Gateway" />
+    <astah:action_node id="enterCardInfo" name="Customer enters credit card information" swimlane="Customer" />
+    <astah:action_node id="validateCardInfo" name="VNPay validates card info" swimlane="VNPay Gateway" />
+    <astah:decision_node id="cardValidation" name="Card info valid?" />
+    <astah:action_node id="showCardError" name="Display card validation error" swimlane="VNPay Gateway" />
+    
+    <astah:action_node id="confirmAmount" name="Customer confirms payment amount" swimlane="Customer" />
+    <astah:action_node id="processWithProvider" name="VNPay processes with credit card provider" swimlane="VNPay Gateway" />
+    <astah:action_node id="providerResponse" name="Credit card provider response" swimlane="Credit Card Provider" />
+    <astah:decision_node id="providerResult" name="Provider result?" />
+    
+    <astah:action_node id="updateOrderSuccess" name="Update order status to Paid" swimlane="AIMS Software System" />
+    <astah:fork_node id="fork1" name="Fork" />
+    <astah:action_node id="recordTransaction" name="Record payment transaction with card details" swimlane="AIMS Software System" />
+    <astah:action_node id="sendEmail" name="Send confirmation email" swimlane="AIMS Software System" />
+    <astah:join_node id="join1" name="Join" />
+    <astah:action_node id="clearCart" name="Clear customer cart" swimlane="AIMS Software System" />
+    <astah:action_node id="sendConfirmation" name="Send payment confirmation" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="showInsufficientFunds" name="Display insufficient funds error" swimlane="VNPay Gateway" />
+    <astah:action_node id="showDeclined" name="Display card declined message" swimlane="VNPay Gateway" />
+    <astah:action_node id="showExpired" name="Display expired card error" swimlane="VNPay Gateway" />
+    <astah:action_node id="showFraud" name="Display fraud detection message" swimlane="VNPay Gateway" />
+    <astah:action_node id="contactBank" name="Customer must contact bank" swimlane="Customer" />
+    
+    <astah:action_node id="tryDifferentCard" name="Customer can try different card" swimlane="Customer" />
+    
+    <astah:action_node id="showTimeout" name="Display timeout message" swimlane="VNPay Gateway" />
+    <astah:action_node id="retryPayment" name="Customer can retry payment" swimlane="Customer" />
+    
+    <astah:final_node id="endSuccess" name="End - Success" />
+    <astah:final_node id="endFailed" name="End - Failed" />
+    <astah:final_node id="endFraud" name="End - Fraud" />
+    <astah:final_node id="endError" name="End - Error" />
+    
+    <!-- Flows -->
+    <astah:flow from="start" to="checkOrder" />
+    <astah:flow from="checkOrder" to="orderCheck" />
+    <astah:flow from="orderCheck" to="invalidOrder" condition="No" />
+    <astah:flow from="orderCheck" to="showOrderDetails" condition="Yes" />
+    <astah:flow from="invalidOrder" to="endError" />
+    
+    <astah:flow from="showOrderDetails" to="selectCreditCard" />
+    <astah:flow from="selectCreditCard" to="checkVNPay" />
+    <astah:flow from="checkVNPay" to="vnpayCheck" />
+    <astah:flow from="vnpayCheck" to="gatewayError" condition="No" />
+    <astah:flow from="vnpayCheck" to="redirectVNPay" condition="Yes" />
+    <astah:flow from="gatewayError" to="selectCreditCard" />
+    
+    <astah:flow from="redirectVNPay" to="enterCardInfo" />
+    <astah:flow from="enterCardInfo" to="validateCardInfo" />
+    <astah:flow from="validateCardInfo" to="cardValidation" />
+    <astah:flow from="cardValidation" to="showCardError" condition="Invalid" />
+    <astah:flow from="cardValidation" to="confirmAmount" condition="Valid" />
+    <astah:flow from="showCardError" to="enterCardInfo" />
+    
+    <astah:flow from="confirmAmount" to="processWithProvider" />
+    <astah:flow from="processWithProvider" to="providerResponse" />
+    <astah:flow from="providerResponse" to="providerResult" />
+    
+    <astah:flow from="providerResult" to="updateOrderSuccess" condition="Authorized" />
+    <astah:flow from="providerResult" to="showInsufficientFunds" condition="Insufficient Funds" />
+    <astah:flow from="providerResult" to="showDeclined" condition="Card Declined" />
+    <astah:flow from="providerResult" to="showExpired" condition="Expired Card" />
+    <astah:flow from="providerResult" to="showFraud" condition="Fraud Detected" />
+    <astah:flow from="providerResult" to="showTimeout" condition="Timeout" />
+    
+    <astah:flow from="updateOrderSuccess" to="fork1" />
+    <astah:flow from="fork1" to="recordTransaction" />
+    <astah:flow from="fork1" to="sendEmail" />
+    <astah:flow from="recordTransaction" to="join1" />
+    <astah:flow from="sendEmail" to="join1" />
+    <astah:flow from="join1" to="clearCart" />
+    <astah:flow from="clearCart" to="sendConfirmation" />
+    <astah:flow from="sendConfirmation" to="endSuccess" />
+    
+    <astah:flow from="showInsufficientFunds" to="tryDifferentCard" />
+    <astah:flow from="showDeclined" to="tryDifferentCard" />
+    <astah:flow from="showExpired" to="tryDifferentCard" />
+    <astah:flow from="tryDifferentCard" to="enterCardInfo" />
+    
+    <astah:flow from="showFraud" to="contactBank" />
+    <astah:flow from="contactBank" to="endFraud" />
+    
+    <astah:flow from="showTimeout" to="retryPayment" />
+    <astah:flow from="retryPayment" to="redirectVNPay" />
+  </astah:diagram>
+</astah:project>
