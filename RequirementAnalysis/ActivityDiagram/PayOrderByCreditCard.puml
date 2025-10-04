@@ -1,0 +1,139 @@
+@startuml PayOrderByCreditCard
+!theme plain
+title Activity Diagram - Pay Order by Credit Card
+
+|#AntiqueWhite|Customer|
+start
+:Access payment page;
+:Select "Credit Card" payment method;
+
+|#LightBlue|AIMS Software|
+:Display credit card form;
+:Load secure payment interface;
+
+|Customer|
+:Enter card number;
+:Enter cardholder name;
+:Enter expiry date;
+:Enter CVV/CVC;
+:Enter billing address;
+:Click "Pay Now";
+
+|AIMS Software|
+:Validate input format;
+if (All fields completed?) then (no)
+  :Highlight missing fields;
+  :Show validation errors;
+  |Customer|
+  :Complete missing information;
+  stop
+else (yes)
+endif
+
+:Perform client-side validation;
+if (Card number format valid?) then (no)
+  :Show "Invalid card number" error;
+  |Customer|
+  :Correct card number;
+  stop
+else (yes)
+endif
+
+if (Expiry date valid?) then (no)
+  :Show "Invalid expiry date" error;
+  |Customer|
+  :Correct expiry date;
+  stop
+else (yes)
+endif
+
+if (CVV format valid?) then (no)
+  :Show "Invalid CVV" error;
+  |Customer|
+  :Correct CVV;
+  stop
+else (yes)
+endif
+
+:Encrypt card information;
+:Prepare payment request;
+
+|#LightCyan|Payment Gateway (VnPay)|
+:Send payment request to gateway;
+:Validate merchant credentials;
+if (Valid merchant?) then (no)
+  |AIMS Software|
+  :Log authentication error;
+  :Show "Payment service unavailable";
+  stop
+else (yes)
+endif
+
+:Process card validation;
+:Check card status with bank;
+if (Card valid and active?) then (no)
+  |AIMS Software|
+  :Receive "Invalid card" response;
+  :Show "Card declined" message;
+  |Customer|
+  :Try different card or payment method;
+  stop
+else (yes)
+endif
+
+:Check available balance;
+if (Sufficient balance?) then (no)
+  |AIMS Software|
+  :Receive "Insufficient funds" response;
+  :Show "Insufficient balance" message;
+  |Customer|
+  :Try different card or payment method;
+  stop
+else (yes)
+endif
+
+:Process transaction;
+if (Transaction processing result?) then (success)
+  :Generate transaction ID;
+  :Deduct amount from account;
+  |AIMS Software|
+  :Receive success response;
+  :Update payment status to "Paid";
+  :Generate invoice;
+  :Store transaction record;
+elseif (network error) then
+  |AIMS Software|
+  :Receive network timeout;
+  :Set payment status to "Processing";
+  :Show "Processing" message;
+  :Schedule status check;
+else (bank decline)
+  |AIMS Software|
+  :Receive decline response;
+  :Show "Transaction declined" message;
+  |Customer|
+  :Contact bank or try different method;
+  stop
+endif
+
+|AIMS Software|
+fork
+  :Send payment confirmation email;
+fork again
+  :Update order status to "Paid";
+fork again
+  :Release inventory reservation;
+fork again
+  :Trigger shipping process;
+end fork
+
+:Display payment success page;
+:Show transaction details;
+:Provide order tracking link;
+
+|Customer|
+:View confirmation details;
+:Save transaction receipt;
+stop
+
+@enduml
