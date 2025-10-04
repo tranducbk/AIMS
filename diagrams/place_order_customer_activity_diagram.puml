@@ -1,0 +1,104 @@
+@startuml Place_Order_Customer_Activity_Diagram
+
+title Activity Diagram - Place Order (Customer)
+
+|Customer|
+start
+:Browse products;
+:Add items to cart;
+:View cart;
+
+if (Cart has items?) then (yes)
+  :Click "Place Order";
+  
+  |System|
+  :Check product availability;
+  
+  if (All products available?) then (yes)
+    |Customer|
+    :Enter delivery information;
+    note right
+      - Name
+      - Phone number
+      - Address
+    end note
+    
+    |System|
+    :Validate delivery information;
+    
+    if (Delivery info valid?) then (yes)
+      :Create order from cart;
+      :Calculate shipping fee;
+      :Create invoice;
+      :Display order summary\nand total amount;
+      
+      |Customer|
+      :Review order details;
+      
+      if (Confirm order?) then (yes)
+        :Enter payment information;
+        
+        |System|
+        :Process payment;
+        
+        if (Payment successful?) then (yes)
+          :Update order status;
+          :Reduce product quantity;
+          :Clear cart;
+          :Generate order confirmation;
+          
+          |Customer|
+          :View order confirmation;
+          :Receive confirmation email;
+          stop
+          
+        else (no)
+          :Display payment error;
+          
+          |Customer|
+          if (Retry payment?) then (yes)
+            :Enter payment information;
+          else (no)
+            :Cancel order;
+            stop
+          endif
+        endif
+        
+      else (no)
+        |Customer|
+        :Cancel order;
+        :Return to cart;
+        stop
+      endif
+      
+    else (no)
+      :Display validation errors;
+      
+      |Customer|
+      if (Correct information?) then (yes)
+        :Enter delivery information;
+      else (no)
+        :Cancel order;
+        stop
+      endif
+    endif
+    
+  else (no)
+    :Display unavailable products;
+    
+    |Customer|
+    if (Update cart?) then (yes)
+      :Remove unavailable items;
+      :Click "Place Order";
+    else (no)
+      :Cancel order;
+      stop
+    endif
+  endif
+  
+else (no)
+  :Display "Cart is empty" message;
+  stop
+endif
+
+@enduml
