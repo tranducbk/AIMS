@@ -1,0 +1,84 @@
+@startuml PlaceOrder
+|Customer|
+start
+:Request to place order;
+
+|AIMS Software|
+:Display cart items;
+:Calculate total amount;
+
+|Customer|
+:Review order details;
+
+if (Confirm order?) then (yes)
+  |AIMS Software|
+  :Request delivery information;
+  
+  |Customer|
+  :Provide delivery information\n(name, phone, address);
+  
+  |AIMS Software|
+  if (Validate delivery info?) then (valid)
+    :Calculate shipping fee;
+    :Display shipping options\nand total cost;
+    
+    |Customer|
+    if (Accept shipping?) then (yes)
+      |AIMS Software|
+      :Check stock quantity\nfor all items;
+      
+      if (All items available?) then (yes)
+        :Reserve items in stock;
+        :Create order record;
+        :Generate order ID;
+        
+        fork
+          :Send order confirmation email;
+        fork again
+          :Display order summary\nwith order ID;
+        end fork
+        
+        |Customer|
+        :Receive order confirmation;
+        stop
+        
+      else (insufficient stock)
+        :Display error message\n"Some items out of stock";
+        :Show unavailable items;
+        
+        |Customer|
+        if (Modify order?) then (yes)
+          :Update cart quantities;
+          |AIMS Software|
+          :Display updated cart;
+          |Customer|
+          :Review order details;
+          detach
+        else (cancel)
+          stop
+        endif
+      endif
+      
+    else (decline)
+      :Display message\n"Order cancelled";
+      stop
+    endif
+    
+  else (invalid)
+    :Display validation errors;
+    
+    |Customer|
+    if (Re-enter info?) then (yes)
+      :Provide delivery information\n(name, phone, address);
+      detach
+    else (cancel)
+      stop
+    endif
+  endif
+  
+else (cancel)
+  :Display message\n"Order cancelled";
+  stop
+endif
+
+@enduml
