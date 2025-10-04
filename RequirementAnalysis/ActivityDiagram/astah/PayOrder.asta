@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<astah:project xmlns:astah="http://astah.net/astah" version="7.0.0">
+  <astah:diagram type="Activity" name="Pay Order Activity Diagram">
+    <astah:swimlane name="Customer" />
+    <astah:swimlane name="AIMS Software System" />
+    <astah:swimlane name="Payment Gateway" />
+    
+    <astah:initial_node id="start" name="Customer selects order to pay" swimlane="Customer" />
+    
+    <astah:action_node id="checkOrder" name="Check order exists and pending" swimlane="AIMS Software System" />
+    <astah:decision_node id="orderCheck" name="Order valid?" />
+    <astah:action_node id="invalidOrder" name="Display invalid order error" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="showOrderDetails" name="Display order details and amount" swimlane="AIMS Software System" />
+    <astah:action_node id="selectPaymentMethod" name="Customer selects payment method" swimlane="Customer" />
+    <astah:action_node id="checkGateway" name="Check payment gateway availability" swimlane="AIMS Software System" />
+    <astah:decision_node id="gatewayCheck" name="Gateway available?" />
+    <astah:action_node id="gatewayError" name="Display gateway error" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="redirectGateway" name="Redirect to payment gateway" swimlane="Payment Gateway" />
+    <astah:action_node id="processPayment" name="Customer completes payment" swimlane="Customer" />
+    <astah:action_node id="gatewayResult" name="Gateway processes payment" swimlane="Payment Gateway" />
+    <astah:decision_node id="paymentResult" name="Payment result?" />
+    
+    <astah:action_node id="updateOrderSuccess" name="Update order status to Paid" swimlane="AIMS Software System" />
+    <astah:action_node id="recordTransaction" name="Record payment transaction" swimlane="AIMS Software System" />
+    <astah:action_node id="clearCart" name="Clear customer cart" swimlane="AIMS Software System" />
+    <astah:action_node id="sendConfirmation" name="Send payment confirmation" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="updateOrderFailed" name="Update order status to Failed" swimlane="AIMS Software System" />
+    <astah:action_node id="showPaymentError" name="Display payment error" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="returnToOrder" name="Return to order details" swimlane="AIMS Software System" />
+    
+    <astah:action_node id="showTimeout" name="Display timeout message" swimlane="AIMS Software System" />
+    <astah:action_node id="retryPayment" name="Customer can retry payment" swimlane="Customer" />
+    
+    <astah:final_node id="endSuccess" name="End - Success" />
+    <astah:final_node id="endFailed" name="End - Failed" />
+    <astah:final_node id="endCancelled" name="End - Cancelled" />
+    <astah:final_node id="endError" name="End - Error" />
+    
+    <!-- Flows -->
+    <astah:flow from="start" to="checkOrder" />
+    <astah:flow from="checkOrder" to="orderCheck" />
+    <astah:flow from="orderCheck" to="invalidOrder" condition="No" />
+    <astah:flow from="orderCheck" to="showOrderDetails" condition="Yes" />
+    <astah:flow from="invalidOrder" to="endError" />
+    
+    <astah:flow from="showOrderDetails" to="selectPaymentMethod" />
+    <astah:flow from="selectPaymentMethod" to="checkGateway" />
+    <astah:flow from="checkGateway" to="gatewayCheck" />
+    <astah:flow from="gatewayCheck" to="gatewayError" condition="No" />
+    <astah:flow from="gatewayCheck" to="redirectGateway" condition="Yes" />
+    <astah:flow from="gatewayError" to="selectPaymentMethod" />
+    
+    <astah:flow from="redirectGateway" to="processPayment" />
+    <astah:flow from="processPayment" to="gatewayResult" />
+    <astah:flow from="gatewayResult" to="paymentResult" />
+    
+    <astah:flow from="paymentResult" to="updateOrderSuccess" condition="Success" />
+    <astah:flow from="paymentResult" to="updateOrderFailed" condition="Failed" />
+    <astah:flow from="paymentResult" to="returnToOrder" condition="Cancelled" />
+    <astah:flow from="paymentResult" to="showTimeout" condition="Timeout" />
+    
+    <astah:flow from="updateOrderSuccess" to="recordTransaction" />
+    <astah:flow from="recordTransaction" to="clearCart" />
+    <astah:flow from="clearCart" to="sendConfirmation" />
+    <astah:flow from="sendConfirmation" to="endSuccess" />
+    
+    <astah:flow from="updateOrderFailed" to="showPaymentError" />
+    <astah:flow from="showPaymentError" to="endFailed" />
+    
+    <astah:flow from="returnToOrder" to="endCancelled" />
+    
+    <astah:flow from="showTimeout" to="retryPayment" />
+    <astah:flow from="retryPayment" to="redirectGateway" />
+  </astah:diagram>
+</astah:project>
