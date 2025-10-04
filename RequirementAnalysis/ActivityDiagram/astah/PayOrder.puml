@@ -1,0 +1,82 @@
+@startuml PayOrder
+|Customer|
+start
+:Request to pay order;
+
+|AIMS Software|
+:Retrieve order details;
+:Calculate payment amount\n(order total + shipping);
+:Display payment amount\nand order summary;
+
+|Customer|
+:Review payment details;
+
+if (Confirm payment?) then (yes)
+  |AIMS Software|
+  :Display payment methods\n(Credit Card, E-Wallet, etc.);
+  
+  |Customer|
+  :Select payment method;
+  
+  |AIMS Software|
+  if (Payment method selected?) then (Credit Card)
+    :Redirect to\nCredit Card payment;
+    note right
+      See "Pay Order by 
+      Credit Card" use case
+    end note
+    stop
+    
+  else if (E-Wallet)
+    :Request E-Wallet credentials;
+    
+    |Customer|
+    :Provide E-Wallet info;
+    
+    |AIMS Software|
+    :Send request to\nE-Wallet service;
+    
+    if (Transaction successful?) then (yes)
+      :Update order status\nto "Paid";
+      :Generate invoice;
+      :Record payment transaction;
+      
+      fork
+        :Send payment receipt email;
+      fork again
+        :Display success message\nwith invoice;
+      end fork
+      
+      |Customer|
+      :Receive payment confirmation;
+      stop
+      
+    else (failed)
+      :Display error message\n"Payment failed";
+      :Log transaction error;
+      
+      |Customer|
+      if (Retry payment?) then (yes)
+        :Select payment method;
+        detach
+      else (cancel)
+        stop
+      endif
+    endif
+    
+  else (COD - Cash on Delivery)
+    :Update order status\nto "Pending COD";
+    :Generate COD invoice;
+    :Display COD confirmation;
+    
+    |Customer|
+    :Acknowledge COD payment;
+    stop
+  endif
+  
+else (cancel)
+  :Display message\n"Payment cancelled";
+  stop
+endif
+
+@enduml

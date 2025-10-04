@@ -1,0 +1,95 @@
+@startuml PayOrderByCreditCard
+|Customer|
+start
+:Initiate credit card payment;
+
+|AIMS Software|
+:Display credit card\npayment form;
+
+|Customer|
+:Enter card information\n(card number, holder name,\nexpiry date, CVV code);
+
+|AIMS Software|
+:Validate card format;
+
+if (Card format valid?) then (yes)
+  :Prepare transaction request\n(amount, card info, order ID);
+  :Send request to\nPayment Gateway (VNPay);
+  
+  |Payment Gateway|
+  :Receive transaction request;
+  :Validate card with bank;
+  
+  if (Card valid and\nsufficient balance?) then (yes)
+    :Process payment transaction;
+    :Deduct amount from card;
+    :Generate transaction code;
+    :Return success response;
+    
+    |AIMS Software|
+    :Receive success response;
+    :Update order status to "Paid";
+    :Generate invoice;
+    :Record transaction details\n(transaction code, timestamp);
+    
+    fork
+      :Send payment receipt email\nwith transaction details;
+    fork again
+      :Display success message\n"Payment successful"\nwith transaction code;
+    end fork
+    
+    |Customer|
+    :Receive payment confirmation;
+    stop
+    
+  else if (Insufficient balance)
+    :Return error response\n"Insufficient balance";
+    
+    |AIMS Software|
+    :Display error message\n"Card has insufficient funds";
+    :Log failed transaction;
+    
+    |Customer|
+    if (Use different card?) then (yes)
+      :Enter card information\n(card number, holder name,\nexpiry date, CVV code);
+      detach
+    else if (Try another payment method)
+      |AIMS Software|
+      :Redirect to payment\nmethod selection;
+      stop
+    else (cancel)
+      :Display message\n"Payment cancelled";
+      stop
+    endif
+    
+  else (Invalid card)
+    :Return error response\n"Invalid card";
+    
+    |AIMS Software|
+    :Display error message\n"Card invalid or expired";
+    :Log failed transaction;
+    
+    |Customer|
+    if (Re-enter card info?) then (yes)
+      :Enter card information\n(card number, holder name,\nexpiry date, CVV code);
+      detach
+    else (cancel)
+      :Display message\n"Payment cancelled";
+      stop
+    endif
+  endif
+  
+else (invalid format)
+  :Display validation errors\n(format, length, etc.);
+  
+  |Customer|
+  if (Correct card info?) then (yes)
+    :Enter card information\n(card number, holder name,\nexpiry date, CVV code);
+    detach
+  else (cancel)
+    :Display message\n"Payment cancelled";
+    stop
+  endif
+endif
+
+@enduml
