@@ -1,0 +1,86 @@
+@startuml PayOrder
+!theme plain
+title Activity Diagram - Pay Order
+
+|#AntiqueWhite|Customer|
+start
+:View order summary;
+:Select payment method;
+
+|#LightBlue|AIMS Software|
+:Display available payment methods;
+:Validate payment method selection;
+
+|Customer|
+if (Payment method?) then (Credit Card)
+  :Provide credit card info;
+  |AIMS Software|
+  :Validate card information;
+  if (Valid card info?) then (no)
+    :Show error message;
+    |Customer|
+    :Correct card information or choose different method;
+    stop
+  else (yes)
+    :Process credit card payment;
+  endif
+elseif (COD - Cash on Delivery) then
+  :Confirm COD selection;
+  |AIMS Software|
+  :Set payment status to "Pending COD";
+  :Calculate COD fee (if any);
+else (Bank Transfer)
+  :Provide bank transfer details;
+  |AIMS Software|
+  :Generate payment reference number;
+  :Display bank account information;
+  :Set payment status to "Awaiting Transfer";
+endif
+
+:Process payment request;
+if (Payment method = Credit Card?) then (yes)
+  :Connect to payment gateway;
+  if (Payment gateway response?) then (success)
+    :Update payment status to "Paid";
+    :Generate invoice;
+  elseif (failed) then
+    :Update payment status to "Failed";
+    :Show payment failure message;
+    |Customer|
+    :Choose to retry or cancel;
+    if (Retry payment?) then (yes)
+      |AIMS Software|
+      :Reset payment process;
+      stop
+    else (no)
+      :Cancel order;
+      |AIMS Software|
+      :Update order status to "Cancelled";
+      :Release reserved inventory;
+      stop
+    endif
+  else (pending)
+    :Update payment status to "Processing";
+    :Show processing message;
+  endif
+elseif (COD) then
+  :Update payment status to "COD Confirmed";
+  :Generate invoice;
+elseif (Bank Transfer) then
+  :Update payment status to "Awaiting Transfer";
+  :Generate payment instruction;
+endif
+
+fork
+  :Send payment confirmation;
+fork again
+  :Update order status;
+fork again
+  :Trigger shipping process;
+end fork
+
+:Display payment success message;
+:Redirect to order tracking;
+stop
+
+@enduml

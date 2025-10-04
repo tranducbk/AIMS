@@ -1,0 +1,78 @@
+@startuml PlaceOrder
+!theme plain
+title Activity Diagram - Place Order (Customer)
+
+|#AntiqueWhite|Customer|
+start
+:Select items to purchase;
+:Add items to cart;
+:Review cart items;
+:Click "Place Order";
+
+|#LightBlue|AIMS Software|
+:Validate customer info;
+if (Customer logged in?) then (yes)
+  :Retrieve customer details;
+else (no)
+  :Request login/registration;
+  |Customer|
+  :Provide login credentials;
+  |AIMS Software|
+  :Validate credentials;
+  if (Valid credentials?) then (no)
+    :Show error message;
+    stop
+  else (yes)
+    :Authenticate customer;
+  endif
+endif
+
+:Check item availability;
+if (All items available?) then (no)
+  :Remove unavailable items;
+  :Notify customer about changes;
+  |Customer|
+  :Decide to continue or cancel;
+  if (Continue with available items?) then (no)
+    |AIMS Software|
+    :Cancel order process;
+    stop
+  else (yes)
+    |AIMS Software|
+  endif
+else (yes)
+endif
+
+:Calculate total amount;
+:Apply discounts (if any);
+:Calculate shipping fee;
+:Display order summary;
+
+|Customer|
+:Review order details;
+:Confirm delivery address;
+if (Proceed with order?) then (no)
+  :Cancel order;
+  |AIMS Software|
+  :Clear order data;
+  stop
+else (yes)
+endif
+
+|AIMS Software|
+:Generate order ID;
+:Create order record;
+:Reserve items in inventory;
+
+fork
+  :Send order confirmation email;
+fork again
+  :Update inventory;
+fork again
+  :Redirect to payment;
+end fork
+
+:Display order confirmation;
+stop
+
+@enduml
